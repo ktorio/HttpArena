@@ -170,6 +170,17 @@ framework_start() {
         fi
     fi
 
+    # JFR: an image built with ENABLE_JFR=true dumps /jfr/profile.jfr on exit.
+    # Mount a staging dir there; framework_stop moves the file to the root of
+    # the results folder as <framework>-<profile>.jfr.
+    JFR_STAGE_DIR=""
+    JFR_TAG="$endpoint"
+    if [[ " ${FRAMEWORK_BUILD_ARGS:-} " == *ENABLE_JFR=true* ]]; then
+        JFR_STAGE_DIR="$(mktemp -d)"
+        chmod 777 "$JFR_STAGE_DIR"
+        args+=(-v "$JFR_STAGE_DIR:/jfr")
+    fi
+
     # Profiles that exercise the database get DATABASE_URL + per-profile conn cap.
     case "$endpoint" in
         async-db|fortunes)
@@ -224,6 +235,15 @@ framework_start() {
 
 framework_stop() {
     docker stop -t 5  "$CONTAINER_NAME" 2>/dev/null || true
+    if [ -n "${JFR_STAGE_DIR:-}" ]; then
+        if [ -f "$JFR_STAGE_DIR/profile.jfr" ]; then
+            mkdir -p "$RESULTS_DIR"
+            mv -f "$JFR_STAGE_DIR/profile.jfr" "$RESULTS_DIR/${FRAMEWORK}-${JFR_TAG:-run}.jfr"
+            info "saved JFR profile to results/${FRAMEWORK}-${JFR_TAG:-run}.jfr"
+        fi
+        rm -rf "$JFR_STAGE_DIR" 2>/dev/null || true
+        JFR_STAGE_DIR=""
+    fi
     # -v nukes any anonymous volumes the framework image declared (e.g.
     # postgres-style VOLUME directives in a Dockerfile). Without it the
     # volume lingers on every benchmark cycle and silently fills disk.
