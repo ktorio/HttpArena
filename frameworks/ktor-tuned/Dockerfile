@@ -7,6 +7,9 @@
 # Optional JFR profiling (see ENABLE_JFR below):
 #   docker build --build-arg ENABLE_JFR=true ...
 #   docker run -v $PWD/jfr:/jfr ...   # recording exported to /jfr/profile.jfr on exit
+# The benchmark harness (scripts/lib/framework.sh) does the mount itself when
+# FRAMEWORK_BUILD_ARGS contains ENABLE_JFR=true, and moves the recording to
+# results/<framework>-<profile>.jfr.
 FROM scratch AS m2repo
 
 FROM gradle:9.5.1-jdk25-corretto AS build
