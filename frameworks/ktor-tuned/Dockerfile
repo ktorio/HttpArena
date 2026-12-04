@@ -20,7 +20,7 @@ ARG KTOR_VERSION=
 ENV GRADLE_OPTS="-Dmaven.repo.local=/m2repo"
 # Optional cache-redirector init script (placed in .cache-redirector/ by CI to avoid Maven Central rate limits).
 # gradle.properties is listed as well so the glob never matches nothing when the directory is absent.
-COPY gradle.properties .cache-redirector/* /tmp/cache-redirector/
+COPY gradle.properties .cache-redirector* /tmp/cache-redirector/
 RUN if [ -f /tmp/cache-redirector/cache-redirector.init.gradle.kts ]; then \
       mkdir -p "$GRADLE_USER_HOME/init.d" && \
       cp /tmp/cache-redirector/cache-redirector.init.gradle.kts "$GRADLE_USER_HOME/init.d/"; \
