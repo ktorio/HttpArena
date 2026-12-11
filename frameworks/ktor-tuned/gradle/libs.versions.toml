@@ -7,7 +7,6 @@ ktor-plugin = "3.6.1"
 [libraries]
 logback-classic = { module = "ch.qos.logback:logback-classic", version = "1.5.38" }
 netty-native-epoll = { module = "io.netty:netty-transport-native-epoll", version = "4.2.16.Final" }
-netty-native-iouring = { module = "io.netty:netty-transport-native-io_uring", version = "4.2.16.Final" }
 netty-native-openssl = { module = "io.netty:netty-tcnative-boringssl-static", version = "2.0.81.Final" }
 
 # Ghost Serializer
