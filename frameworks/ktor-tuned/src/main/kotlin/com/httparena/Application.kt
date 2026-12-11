@@ -17,6 +17,12 @@ import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import io.ktor.server.websocket.*
 import io.ktor.utils.io.*
+import io.netty.channel.ChannelOption
+import io.netty.channel.MultiThreadIoEventLoopGroup
+import io.netty.channel.uring.IoUring
+import io.netty.channel.uring.IoUringChannelOption
+import io.netty.channel.uring.IoUringIoHandler
+import io.netty.channel.uring.IoUringServerSocketChannel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
@@ -40,12 +46,20 @@ fun main() {
     val deps = ArenaApplicationDepsFactory.load()
     val environment = applicationEnvironment {}
 
-    @OptIn(ExperimentalKtorApi::class)
     val server = embeddedServer(Netty, environment, {
         shareWorkGroup = true
         enableH2c = true
         workerGroupSize = parallelism
-        callGroupSize = 0
+
+        IoUring.ensureAvailability() // fails fast if the kernel or container blocks io_uring
+        val loops = MultiThreadIoEventLoopGroup(parallelism, IoUringIoHandler.newFactory())
+
+        configureBootstrap = {
+            group(loops, loops)
+            option(IoUringChannelOption.TCP_DEFER_ACCEPT, 1)
+            option(ChannelOption.TCP_FASTOPEN, 256)
+            channel(IoUringServerSocketChannel::class.java)
+        }
 
         // HTTP/1.1
         connector {
@@ -59,7 +73,7 @@ fun main() {
         }
         deps.keyStore?.let { keyStore ->
             enableHttp2 = true
-            enableHttp3()
+//            enableHttp3()
 
             // JSON + TLS
             sslConnector(
