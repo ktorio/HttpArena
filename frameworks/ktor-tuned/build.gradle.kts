@@ -31,7 +31,6 @@ dependencies {
     implementation(libs.logback.classic)
     implementation(libs.postgresql)
     implementation(libs.hikaricp)
-    implementation(variantOf(libs.netty.native.iouring) { classifier("linux-x86_64") })
     runtimeOnly(variantOf(libs.netty.native.epoll) { classifier("linux-x86_64") })
     runtimeOnly(variantOf(libs.netty.native.openssl) { classifier("linux-x86_64") })
 
