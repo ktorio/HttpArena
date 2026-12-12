@@ -49,8 +49,10 @@ fun main() {
         workerGroupSize = parallelism
 
         configureBootstrap = {
-            option(ChannelOption.TCP_FASTOPEN, 1024) // length of the server's pending fast-open queue
-            option(EpollChannelOption.TCP_DEFER_ACCEPT, 1) // server socket option; value in seconds
+            option(ChannelOption.TCP_FASTOPEN, 256)
+            option(EpollChannelOption.TCP_DEFER_ACCEPT, 1)
+            option(EpollChannelOption.TCP_CORK, false)
+            option(EpollChannelOption.SO_REUSEPORT, true)
         }
 
         // HTTP/1.1
