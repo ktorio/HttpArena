@@ -17,6 +17,8 @@ import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import io.ktor.server.websocket.*
 import io.ktor.utils.io.*
+import io.netty.channel.ChannelOption
+import io.netty.channel.epoll.EpollChannelOption
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
@@ -45,7 +47,11 @@ fun main() {
         shareWorkGroup = true
         enableH2c = true
         workerGroupSize = parallelism
-        callGroupSize = 0
+
+        configureBootstrap = {
+            option(ChannelOption.TCP_FASTOPEN, 1024) // length of the server's pending fast-open queue
+            option(EpollChannelOption.TCP_DEFER_ACCEPT, 1) // server socket option; value in seconds
+        }
 
         // HTTP/1.1
         connector {
