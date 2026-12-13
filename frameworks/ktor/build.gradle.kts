@@ -1,7 +1,7 @@
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlin.serialization)
-    alias(ktorLibs.plugins.ktor)
+    alias(libs.plugins.ktor)
 }
 
 group = "com.httparena"
@@ -37,6 +37,17 @@ dependencies {
 ktor {
     fatJar {
         archiveFileName.set("ktor-httparena.jar")
+    }
+}
+
+val ktorVersion = providers.gradleProperty("ktorVersion").getOrElse(libs.versions.ktor.plugin.get())
+
+configurations.all {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "io.ktor") {
+            useVersion(ktorVersion)
+            because("Always use the ktorVersion override instead of the Ktor plugin BOM version")
+        }
     }
 }
 

@@ -16,11 +16,14 @@ import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import io.ktor.server.websocket.*
 import io.ktor.utils.io.*
+import io.netty.channel.ChannelOption
+import io.netty.channel.epoll.EpollChannelOption
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.html.*
-import kotlinx.serialization.json.JsonArray
+import kotlinx.io.files.Path
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import org.jetbrains.exposed.v1.core.SortOrder
@@ -43,6 +46,16 @@ fun main() {
     @OptIn(ExperimentalKtorApi::class)
     val server = embeddedServer(Netty, environment, {
         enableH2c = true
+        shareWorkGroup = true
+        enableH2c = true
+        workerGroupSize = parallelism
+
+        configureBootstrap = {
+            option(ChannelOption.TCP_FASTOPEN, 256)
+            option(EpollChannelOption.TCP_DEFER_ACCEPT, 1)
+            option(EpollChannelOption.TCP_CORK, false)
+            option(EpollChannelOption.SO_REUSEPORT, true)
+        }
 
         // HTTP/1.1
         connector {
@@ -272,9 +285,8 @@ private fun Application.configureRouting(appData: ArenaApplicationDeps) {
          * Static files
          * https://www.http-arena.com/docs/test-profiles/h1/isolated/static/
          */
-        staticFiles("/static", dir = File("/data/static"), index = null) {
-            preCompressed(CompressedFileType.BROTLI, CompressedFileType.GZIP)
-        }
+        @OptIn(ExperimentalKtorApi::class)
+        staticFiles("/static", Path("/data/static"))
 
         /**
          * Echo WebSocket
