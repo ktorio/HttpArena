@@ -14,7 +14,7 @@
   "description": "JetBrains Ktor 3.x on Netty with Ghost Serializer, JDK 25.",
   "repo": "https://github.com/ktorio/ktor",
   "enabled": true,
-  "resilience": false,
+  "resilience": true,
   "spec": ["h1", "h2", "h3"],
   "tests": [
     "8gbit",
