@@ -1,7 +1,7 @@
 [versions]
 exposed = "1.5.0"
 kotlin = "2.4.20"
-ktor-plugin = "3.6.1"
+ktor-plugin = "3.6.3"
 
 [libraries]
 logback-classic = { module = "ch.qos.logback:logback-classic", version = "1.5.38" }
